@@ -11,6 +11,7 @@ repositories {
 
 dependencies {
     testImplementation(kotlin("test"))
+    implementation("net.datafaker:datafaker:2.5.2")
 }
 
 tasks.test {

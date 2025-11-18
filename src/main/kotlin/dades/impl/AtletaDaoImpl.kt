@@ -3,88 +3,60 @@ package org.example.dades.impl
 import net.datafaker.Faker
 import org.example.dades.interficies.AtletaDAO
 import org.example.dades.model.Atleta
-import org.example.dades.model.Entrenador
-import org.example.enumerators.Entrenaments
-import org.example.enumerators.Objectius
+import org.example.dades.EntrenadorDaoFactory
+import org.example.dades.EquipDaoFactory
 import kotlin.random.Random
 
 class AtletaDaoImpl : AtletaDAO {
 
-        val MASCULI = "Masculi"
-        val FEMENI = "Femeni"
-        var random = Random.nextInt()
-        var faker = Faker();
-        private val Noms = listOf(
-            "Aran", "Nil", "Jan", "Pau", "Marc", "Laia", "Clara", "Ivet", "Júlia", "Nora",
-            "Oriol", "Pol", "Roger", "Eric", "Dídac", "Marta", "Aina", "Emma", "Abril", "Lluc"
-        )
-        private val Cognoms = listOf(
-        "Garcia", "Martí", "López", "Sánchez", "Fernández", "González",
-        "Rodríguez", "Pérez", "Ruiz", "Torres",
-        "Ramírez", "Flores", "Castro", "Vidal", "Soler",
-        "Serra", "Ribas", "Ferrer", "Costa", "Domínguez",
-        "Morales", "Ortega", "Navarro", "Gil", "Romero",
-        "Blanco", "Molina", "Reyes", "Cruz", "Méndez"
-        )
-    val certificicacions = listOf<Entrenador.Certificacio>(
-        Entrenador.Certificacio.ISSA,
-        Entrenador.Certificacio.NASM
-    )
-    val certicacions = listOf(
-        Entrenador.Certificacio.ISSA,
-        Entrenador.Certificacio.NASM
-    )
-    val coach = Entrenador(
-        1,
-        faker.name().name(),
-        faker.name().lastName(),
-        faker.leagueOfLegends().quote(),
-        faker.shakespeare().hamletQuote(),
-        faker.hipster().word(),
-        random,
-        faker.image().base64PNG(),
-        faker.bool().bool(),
-        random,
-        1125.0,
-        Entrenaments.POWERLIFTING,
-        certicacions,
-        Entrenador.TipusEntrenador.ATLETAS
-    )
-        private val dades = (1..200).map { id ->
-            val genere = if (Random.Default.nextBoolean()) MASCULI else FEMENI
-            val nom = Noms.random()
-            val cognom = Cognoms.random()
-            val actiu = Random.Default.nextBoolean()
-            val fotoPerfil = "https://example.com/fotos/$id.jpg"
-            val altura = Random.Default.nextInt(140, 210)
-            val edat = Random.Default.nextInt(18, 61)
-            val pes = Random.Default.nextDouble(30.0, 100.0)
-            val imc = pes / ((altura / 100.0) * (altura / 100.0))
-            val correu = "${nom.lowercase()}.${cognom.lowercase()}@gmail.com"
-            val objectiu = Objectius.DEFINICIO
-            val tipusEntrenament = Entrenaments.POWERLIFTING
-            Atleta(
-                id,
-                coach.idEntrenadors,
-                nom,
-                cognom,
-                genere,
-                edat,
-                actiu,
-                fotoPerfil,
-                altura,
-                pes,
-                imc,
-                correu,
-                objectiu,
-                tipusEntrenament
+    val faker = Faker()
+    val daoCoach = EntrenadorDaoFactory.CrearDao(EntrenadorDaoFactory.Origen.MEMORIA)
+    val daoEquip = EquipDaoFactory.CrearDao(EquipDaoFactory.Origen.MEMORIA)
+
+
+    private val dades = (1..200).map { id ->
+
+        val coach = daoCoach.obtenirPerID(Random.Default.nextInt(1,200))!!.idEntrenadors
+        val nom = faker.name().name()
+        val cognom = faker.name().lastName()
+        val genere = faker.gender().types()
+        val edat = Random.Default.nextInt(18, 61)
+        val descripcioCurta = faker.lorem().paragraph(2)
+        val descripcioLlarga = faker.lorem().paragraph(10)
+        val actiu = Random.Default.nextBoolean()
+        val fotoPerfil = "https://example.com/fotos/$id.jpg"
+        val equip = daoEquip.obtenirPerID(Random.Default.nextInt(1,200))!!.id
+        val altura = Random.Default.nextInt(140, 210)
+        val pes = Random.Default.nextDouble(30.0, 100.0)
+        val correu = "${nom.lowercase()}.${cognom.lowercase()}@gmail.com"
+        val objectiu = Atleta.ObjectiuFisic.values().random()
+        val premis = setOf(
+                Atleta.PremisIndividuals.values().random(),
+                Atleta.PremisIndividuals.values().random()
+            ).toMutableList()
+
+        Atleta(
+            id,
+            coach,
+            nom,
+            cognom,
+            genere,
+            edat,
+            descripcioCurta,
+            descripcioLlarga,
+            actiu,
+            fotoPerfil,
+            equip,
+            altura,
+            pes,
+            correu,
+            objectiu,
+            premis
             )
         }.toMutableList()
 
 
-
-
-        override fun insereix(atleta: Atleta): Boolean {
+    override fun insereix(atleta: Atleta): Boolean {
             if (dades.any{it.id == atleta.id})
                 return false
             else{
@@ -93,7 +65,7 @@ class AtletaDaoImpl : AtletaDAO {
             }
         }
 
-        override fun actualitza(atleta: Atleta): Boolean {
+    override fun actualitza(atleta: Atleta): Boolean {
             val posicio = dades.indexOfFirst{it.id == atleta.id}
             if(posicio < 0)
                 return false
@@ -103,7 +75,7 @@ class AtletaDaoImpl : AtletaDAO {
             }
         }
 
-        override fun elimina(id: Int): Boolean {
+    override fun elimina(id: Int): Boolean {
             val posicio = dades.indexOfFirst{it.id == id}
             if(posicio < 0)
                 return false
@@ -113,11 +85,11 @@ class AtletaDaoImpl : AtletaDAO {
             }
         }
 
-        override fun obtenirPerID(id: Int): Atleta? {
+    override fun obtenirPerID(id: Int): Atleta? {
             return dades.firstOrNull{id == it.id}
         }
 
-        override fun obtenirTots(): List<Atleta> {
+    override fun obtenirTots(): List<Atleta> {
             return dades
         }
 }

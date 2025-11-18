@@ -1,42 +1,70 @@
 package org.example.dades.impl
 
+import org.example.dades.interficies.AtletaDAO
 import net.datafaker.Faker
+import org.example.dades.AtletaDaoFactory
+import org.example.dades.EquipDaoFactory
 import org.example.dades.interficies.EntrenadorDAO
 import org.example.dades.model.Atleta
 import org.example.dades.model.Entrenador
-import org.example.enumerators.Entrenaments
+import org.example.dades.model.Entrenador.Certificacio
+import org.example.dades.model.Entrenador.TipusEntrenador
 import kotlin.collections.any
 import kotlin.random.Random
+import kotlin.random.nextInt
 
 class EntrenadorDaoImpl : EntrenadorDAO {
-    var id = 1;
+
+    val dao  = AtletaDaoFactory.CrearDao(AtletaDaoFactory.Origen.MEMORIA)
+
     var random  = Random.nextInt()
     var faker = Faker();
-    val certicacions = listOf(
-        Entrenador.Certificacio.ISSA,
-        Entrenador.Certificacio.NASM
+
+    val certicacion = listOf(
+        Certificacio.ISSA,
+        Certificacio.NASM,
+        Certificacio.ACE,
+        Certificacio.NSCA
     )
+    val tipus = listOf<TipusEntrenador>(
+        TipusEntrenador.ATLETAS,
+        TipusEntrenador.EQUIP
+    )
+
     private val dades = (1..200).map { id ->
+        val idAtleta = dao.obtenirPerID(Random.Default.nextInt(1,200))!!.id
         val nom = faker.name().name()
         val cognom = faker.name().lastName()
         val descripcio = faker.leagueOfLegends().quote()
+        val descripcioLlarga = faker.bigBangTheory().quote()
+        val historial  = faker.shakespeare().hamletQuote()
+        val atletas = (1..20).map {
+            dao.obtenirPerID(Random.nextInt(1, 200))!!.id
+        }.toSet()
+        val edat = Random.Default.nextInt(18,40)
+        val fotoPerfil = "https://example.com/fotos/$id.jpg"
+        val actiu = Random.Default.nextBoolean()
+        val anysDeExperiencia = Random.Default.nextInt(3,10)
+        val sou = Random.Default.nextDouble(0.1,0.3) *10000
+        val certificacions  = setOf<Certificacio>(certicacion.random(),certicacion.random())
+        val tipusEntrenador = tipus.random()
         Entrenador(
             id,
-            faker.name().name(),
-            faker.name().lastName(),
+            nom,
+            cognom,
             descripcio,
-            faker.shakespeare().hamletQuote(),
-            faker.hipster().word(),
-            random,
-            faker.image().base64PNG(),
-            faker.bool().bool(),
-            random,
-            1125.0,
-            Entrenaments.POWERLIFTING,
-            certicacions,
-            Entrenador.TipusEntrenador.ATLETAS
+            descripcioLlarga,
+            historial,
+            atletas,
+            edat,
+            fotoPerfil,
+            actiu,
+            anysDeExperiencia,
+            sou,
+            certificacions,
+            tipusEntrenador
         )
-    }
+    }.toMutableList()
     override fun insereix(entrenador: Entrenador): Boolean {
         if (dades.any{it.idEntrenadors == entrenador.idEntrenadors})
             return false
